@@ -16,6 +16,7 @@ img{max-width:100%;height:auto;display:block}
 .btn:hover{background:rgba(255,255,255,.28)}
 .btn.solid{background:#fff;color:#0d4f94;border-color:#fff}
 .bar{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;justify-content:space-between;max-width:900px;margin:0 auto;padding:14px 16px}
+.bar nav{display:flex;flex-wrap:wrap;gap:2px 0;align-items:center}
 .bar nav a{margin-right:6px;text-decoration:none;white-space:nowrap}
 .bar nav a.here{font-weight:700;text-decoration:underline}
 .bar .sep{color:var(--muted);margin-right:6px}

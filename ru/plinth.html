@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Цоколь и карниз вручную</title>
+<meta name="description" content="Два пояса внизу и вверху стены: Loop Cut, перенос, Extrude.">
+<link rel="stylesheet" href="../site.css">
+</head>
+<body>
+<header class="hero">
+<h1>Цоколь и карниз вручную</h1>
+<p>Два пояса внизу и вверху стены: Loop Cut, перенос, Extrude.</p>
+
+</header>
+<div class="bar"><nav><a href="index.html">Руководство</a><span class="sep">·</span><a href="tutorial.html">Туториал</a><span class="sep">·</span><a href="facade.html">Фасад</a><span class="sep">·</span><a href="window.html">Окно</a><span class="sep">·</span><a href="door.html">Дверь</a><span class="sep">·</span><a class="here" href="plinth.html">Цоколь и карниз</a></nav><div class="lang"><a href="../plinth.html">ENG</a> <span class="sep">|</span> <a class="on" href="plinth.html">RU</a></div></div>
+<main>
+
+<p class="lead">Самый простой способ превратить гладкую стену в здание. Пять минут, без хитростей.</p>
+<div class="step"><div class="num">1</div><div class="body"><h3>Начните с плоскости</h3><p>Сделайте плоскость 3 x 3 м, как в шаге 1 урока <a href="window.html">«Окно вручную»</a>, и нажмите <kbd>Tab</kbd> для режима редактирования.</p><figure><img src="../docimg/tut_1_plane.png" alt="Плоскость 3 x 3 м" loading="lazy"><figcaption>Плоскость 3 x 3 м</figcaption></figure></div></div>
+<div class="step"><div class="num">2</div><div class="body"><h3>Loop Cut</h3><p>Нажмите <kbd>Ctrl</kbd> + <kbd>R</kbd> и наведите курсор на вертикальное ребро плоскости. Прокрутите колесо мыши вверх один раз, чтобы получить два разреза. Щёлкните, затем нажмите правую кнопку, чтобы разрезы остались на месте. Плоскость теперь из трёх равных полос.</p><figure><img src="../docimg/tut_band_2.png" alt="Два разреза: три полосы" loading="lazy"><figcaption>Два разреза: три полосы</figcaption></figure></div></div>
+<div class="step"><div class="num">3</div><div class="body"><h3>Сдвиньте петли</h3><p>Нажмите <kbd>2</kbd> для выбора рёбер. <kbd>Alt</kbd> + щелчок по нижнему горизонтальному ребру, затем <kbd>G</kbd>, <kbd>Z</kbd>, введите <code>-0.7</code> и <kbd>Enter</kbd>. Потом <kbd>Alt</kbd> + щелчок по верхнему ребру, <kbd>G</kbd>, <kbd>Z</kbd>, введите <code>0.7</code> и <kbd>Enter</kbd>. Нижняя и верхняя полосы теперь высотой 0.3 м.</p><figure><img src="../docimg/tut_band_3.png" alt="Пояса высотой 0.3 м внизу и вверху" loading="lazy"><figcaption>Пояса высотой 0.3 м внизу и вверху</figcaption></figure></div></div>
+<div class="step"><div class="num">4</div><div class="body"><h3>Выдавите цоколь</h3><p>Нажмите <kbd>3</kbd> для выбора граней и щёлкните нижнюю полосу. Нажмите <kbd>E</kbd>, введите <code>0.15</code> и <kbd>Enter</kbd>. Цоколь выступает на 15 см.</p><figure><img src="../docimg/tut_band_4.png" alt="Цоколь, выдавлен на 0.15 м" loading="lazy"><figcaption>Цоколь, выдавлен на 0.15 м</figcaption></figure></div></div>
+<div class="step"><div class="num">5</div><div class="body"><h3>Выдавите карниз</h3><p>Щёлкните верхнюю полосу, нажмите <kbd>E</kbd>, введите <code>0.25</code> и <kbd>Enter</kbd>. Карниз выступает чуть больше цоколя, как и положено. Нажмите <kbd>Tab</kbd>, чтобы выйти из режима редактирования.</p><figure><img src="../docimg/tut_band_5.png" alt="Карниз, выдавлен на 0.25 м" loading="lazy"><figcaption>Карниз, выдавлен на 0.25 м</figcaption></figure></div></div>
+
+<h2>То же одним кликом</h2>
+<p>В ModuleModo нажмите <b>Windows &gt; Window + Plinth + Cornice</b> или включите <b>Plinth</b> и <b>Cornice</b> в панели настроек любого модуля. По умолчанию размеры такие же, как в уроке (высота 0.3 м, глубина 0.15 м и 0.25 м), их можно менять. Пояса идут по всей ширине и открыты с боков, поэтому соседние модули продолжают их без шва.</p>
+<figure><img src="../docimg/tut_band_module.png" alt="Модуль окна с цоколем и карнизом" loading="lazy"><figcaption>Модуль окна с цоколем и карнизом</figcaption></figure>
+<div class="note">Дальше: <a href="facade.html">фасад из трёх модулей</a>.</div>
+
+</main>
+<footer>ModuleModo бесплатный, с открытым кодом, лицензия GPL v3 или новее. Blender 5.2+.</footer>
+</body>
+</html>

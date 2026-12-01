@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A facade from three modules</title>
+<meta name="description" content="A window, a door and a wall side by side, welded into one clean mesh.">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<header class="hero">
+<h1>A facade from three modules</h1>
+<p>A window, a door and a wall side by side, welded into one clean mesh.</p>
+
+</header>
+<div class="bar"><nav><a href="index.html">Guide</a><span class="sep">·</span><a href="tutorial.html">Tutorial</a><span class="sep">·</span><a class="here" href="facade.html">Facade</a><span class="sep">·</span><a href="window.html">Window</a><span class="sep">·</span><a href="door.html">Door</a><span class="sep">·</span><a href="plinth.html">Plinth and cornice</a></nav><div class="lang"><a class="on" href="facade.html">ENG</a> <span class="sep">|</span> <a href="ru/facade.html">RU</a></div></div>
+<main>
+
+<p class="lead">Modules are 3 m wide and their edges carry only the corner vertices, so they fit together with no gaps and weld without leftovers.</p>
+<div class="step"><div class="num">1</div><div class="body"><h3>Add the window</h3><p>Press <kbd>N</kbd> in the 3D viewport and open the <b>ModuleModo</b> tab. Press <b>Windows &gt; With Sill</b>. The module appears at the 3D cursor, which is the world origin if you have not moved it.</p></div></div>
+<div class="step"><div class="num">2</div><div class="body"><h3>Add the door</h3><p>Press <b>Doors and Entrance &gt; Door</b>. The new module appears in the same place, so press <kbd>G</kbd>, <kbd>X</kbd>, type <code>-3</code> and press <kbd>Enter</kbd> to move it 3 m aside.</p></div></div>
+<div class="step"><div class="num">3</div><div class="body"><h3>Add the wall</h3><p>Press <b>Other &gt; Solid Wall</b>, then <kbd>G</kbd>, <kbd>X</kbd>, type <code>-6</code> and press <kbd>Enter</kbd>. Look at the front of the wall (<kbd>Ctrl</kbd> + <kbd>Numpad 1</kbd>): the three modules stand in a row with no gap between them.</p><figure><img src="docimg/tut_facade_row.png" alt="A window, a door and a solid wall in a row" loading="lazy"><figcaption>A window, a door and a solid wall in a row</figcaption></figure></div></div>
+<div class="step"><div class="num">4</div><div class="body"><h3>Weld them into one mesh</h3><p>In Object Mode press <kbd>A</kbd> to select the three modules and <kbd>Ctrl</kbd> + <kbd>J</kbd> to join them. Press <kbd>Tab</kbd>, <kbd>A</kbd>, then <kbd>M</kbd> and choose <b>By Distance</b>. Blender merges the vertices where the modules meet (the status bar says how many were removed). There are no leftovers, because only corner vertices sit on the module edges.</p></div></div>
+
+<div class="note">To grow the building, stack more rows on top: the ground floor can be 4 m high, upper floors 3 m, and the Underground, Ground Band and Attic modules finish it at the bottom and at the top. See <a href="tutorial.html">Tutorial</a> for presets and export.</div>
+
+</main>
+<footer>ModuleModo is free and open source under GPL v3 or later. Blender 5.2+.</footer>
+</body>
+</html>

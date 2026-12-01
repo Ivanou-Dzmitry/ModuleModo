@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Фасад из трёх модулей</title>
+<meta name="description" content="Окно, дверь и стена рядом, сшитые в одну чистую сетку.">
+<link rel="stylesheet" href="../site.css">
+</head>
+<body>
+<header class="hero">
+<h1>Фасад из трёх модулей</h1>
+<p>Окно, дверь и стена рядом, сшитые в одну чистую сетку.</p>
+
+</header>
+<div class="bar"><nav><a href="index.html">Руководство</a><span class="sep">·</span><a href="tutorial.html">Туториал</a><span class="sep">·</span><a class="here" href="facade.html">Фасад</a><span class="sep">·</span><a href="window.html">Окно</a><span class="sep">·</span><a href="door.html">Дверь</a><span class="sep">·</span><a href="plinth.html">Цоколь и карниз</a></nav><div class="lang"><a href="../facade.html">ENG</a> <span class="sep">|</span> <a class="on" href="facade.html">RU</a></div></div>
+<main>
+
+<p class="lead">Модули шириной 3 м, а на их краях только угловые вершины, поэтому они встают без зазоров и сшиваются без остатка.</p>
+<div class="step"><div class="num">1</div><div class="body"><h3>Добавьте окно</h3><p>Нажмите <kbd>N</kbd> в 3D-вьюпорте и откройте вкладку <b>ModuleModo</b>. Нажмите <b>Windows &gt; With Sill</b>. Модуль появится в точке 3D-курсора, а это начало координат, если курсор не двигали.</p></div></div>
+<div class="step"><div class="num">2</div><div class="body"><h3>Добавьте дверь</h3><p>Нажмите <b>Doors and Entrance &gt; Door</b>. Новый модуль появится на том же месте, поэтому нажмите <kbd>G</kbd>, <kbd>X</kbd>, введите <code>-3</code> и <kbd>Enter</kbd>, чтобы сдвинуть его на 3 м.</p></div></div>
+<div class="step"><div class="num">3</div><div class="body"><h3>Добавьте стену</h3><p>Нажмите <b>Other &gt; Solid Wall</b>, затем <kbd>G</kbd>, <kbd>X</kbd>, введите <code>-6</code> и <kbd>Enter</kbd>. Посмотрите на стену спереди (<kbd>Ctrl</kbd> + <kbd>Numpad 1</kbd>): три модуля стоят в ряд без зазоров.</p><figure><img src="../docimg/tut_facade_row.png" alt="Окно, дверь и глухая стена в ряд" loading="lazy"><figcaption>Окно, дверь и глухая стена в ряд</figcaption></figure></div></div>
+<div class="step"><div class="num">4</div><div class="body"><h3>Сшейте в одну сетку</h3><p>В Object Mode нажмите <kbd>A</kbd>, чтобы выделить три модуля, и <kbd>Ctrl</kbd> + <kbd>J</kbd>, чтобы объединить. Нажмите <kbd>Tab</kbd>, <kbd>A</kbd>, затем <kbd>M</kbd> и выберите <b>By Distance</b>. Blender сольёт вершины в местах стыка (в строке состояния видно, сколько удалено). Остатка нет, потому что на краях модулей только угловые вершины.</p></div></div>
+
+<div class="note">Чтобы нарастить здание, ставьте новые ряды сверху: первый этаж может быть высотой 4 м, верхние по 3 м, а подземный модуль, Ground Band и чердак закрывают дом снизу и сверху. Про пресеты и экспорт читайте в <a href="tutorial.html">Туториале</a>.</div>
+
+</main>
+<footer>ModuleModo бесплатный, с открытым кодом, лицензия GPL v3 или новее. Blender 5.2+.</footer>
+</body>
+</html>
