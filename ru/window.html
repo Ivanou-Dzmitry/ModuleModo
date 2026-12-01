@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Окно вручную</title>
+<meta name="description" content="Простое окно без подоконника: плоскость, Inset, Extrude. Это то, что ModuleModo делает за вас.">
+<link rel="stylesheet" href="../site.css">
+</head>
+<body>
+<header class="hero">
+<h1>Окно вручную</h1>
+<p>Простое окно без подоконника: плоскость, Inset, Extrude. Это то, что ModuleModo делает за вас.</p>
+
+</header>
+<div class="bar"><nav><a href="index.html">Руководство</a><span class="sep">·</span><a href="tutorial.html">Туториал</a><span class="sep">·</span><a class="here" href="window.html">Окно вручную</a></nav><div class="lang"><a href="../window.html">ENG</a> <span class="sep">|</span> <a class="on" href="window.html">RU</a></div></div>
+<main>
+
+<p class="lead">Три операции, минута работы. Сделайте их один раз, и настройки модуля станут понятны.</p>
+<div class="step"><div class="num">1</div><div class="body"><h3>Создайте плоскость 3 x 3 м</h3><p>Удалите стандартный куб. Нажмите <kbd>Shift</kbd> + <kbd>A</kbd> и выберите <b>Mesh &gt; Plane</b>. В панели <b>Add Plane</b> внизу слева задайте <b>Size</b> <code>3 m</code>, <b>Location Z</b> <code>1.5 m</code> и <b>Rotation X</b> <code>-90</code>. Плоскость стоит на полу и смотрит в +Y, как модуль.</p><figure><img src="../docimg/tut_1_plane.png" alt="Плоскость 3 x 3 м стоит на полу" loading="lazy"><figcaption>Плоскость 3 x 3 м стоит на полу</figcaption></figure></div></div>
+<div class="step"><div class="num">2</div><div class="body"><h3>Inset</h3><p>Нажмите <kbd>Tab</kbd> для режима редактирования, <kbd>3</kbd> для выбора граней и выделите грань. Нажмите <kbd>I</kbd>, введите <code>0.8</code> и <kbd>Enter</kbd>. Теперь в центре прямоугольник 1.4 x 1.4 м, а вокруг него четыре грани с диагональными рёбрами.</p><figure><img src="../docimg/tut_2_inset.png" alt="Inset 0.8 м: внутренняя грань это окно" loading="lazy"><figcaption>Inset 0.8 м: внутренняя грань это окно</figcaption></figure></div></div>
+<div class="step"><div class="num">3</div><div class="body"><h3>Extrude</h3><p>Внутренняя грань всё ещё выделена. Нажмите <kbd>E</kbd>, введите <code>-0.15</code> и <kbd>Enter</kbd>. Окно утопится в стену на 15 см, появятся четыре боковые грани. Нажмите <kbd>Tab</kbd>, чтобы выйти из режима редактирования.</p><figure><img src="../docimg/tut_3_extrude.png" alt="Extrude -0.15 м: окно, утопленное в стену" loading="lazy"><figcaption>Extrude -0.15 м: окно, утопленное в стену</figcaption></figure></div></div>
+
+<h2>То же одним кликом</h2>
+<p>В ModuleModo нажмите <b>Windows &gt; Window &gt; No Sill</b>. Генератор строит ту же плоскость, Inset и Extrude, а в панели настроек можно точно задать ширину и высоту окна, высоту от пола и глубину. Топология при этом остаётся чистой (только четырёхугольники и треугольники), а UV и шейдинг настраиваются сами.</p>
+<figure><img src="../docimg/btn_no_sill.png" alt="Кнопка No Sill в разделе Windows" loading="lazy"><figcaption>Кнопка No Sill в разделе Windows</figcaption></figure>
+<div class="note">Дальше: <a href="tutorial.html">Туториал</a> покажет, как настраивать модули, сохранять пресеты и экспортировать.</div>
+
+</main>
+<footer>ModuleModo бесплатный, с открытым кодом, лицензия GPL v3 или новее. Blender 5.2+.</footer>
+</body>
+</html>

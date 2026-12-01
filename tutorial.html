@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tutorial for beginners</title>
+<meta name="description" content="From install to a first FBX in seven short steps.">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<header class="hero">
+<h1>Tutorial for beginners</h1>
+<p>From install to a first FBX in seven short steps.</p>
+
+</header>
+<div class="bar"><nav><a href="index.html">Guide</a><span class="sep">·</span><a class="here" href="tutorial.html">Tutorial</a><span class="sep">·</span><a href="window.html">Window by hand</a></nav><div class="lang"><a class="on" href="tutorial.html">ENG</a> <span class="sep">|</span> <a href="ru/tutorial.html">RU</a></div></div>
+<main>
+
+<p class="lead">You need Blender 5.2 or newer. No modeling is required: the modules are generated.</p>
+<div class="step"><div class="num">1</div><div class="body"><h3>Install the add-on</h3><p>Download <code>house_modules.zip</code> from the <a href="https://github.com/Ivanou-Dzmitry/ModuleModo/releases/latest">latest release</a>. In Blender open <b>Edit &gt; Preferences &gt; Get Extensions</b>, click the arrow in the top right corner, choose <b>Install from Disk...</b> and pick the zip. Enable <b>ModuleModo</b> if it did not switch on by itself. Do not unzip the file.</p></div></div>
+<div class="step"><div class="num">2</div><div class="body"><h3>Open the panel</h3><p>In the 3D viewport press <kbd>N</kbd> and open the <b>ModuleModo</b> tab. The buttons are grouped in sections: Windows, Doors and Entrance, Corners, Bay Windows, Balcony and Loggia, and Other. You can also use <b>Add &gt; Mesh &gt; Wall Module</b>.</p></div></div>
+<div class="step"><div class="num">3</div><div class="body"><h3>Click a module</h3><p>Press <b>Windows &gt; With Sill</b>. A 3 x 3 m wall with a window appears at the 3D cursor. Press another button to add another module.</p><figure><img src="docimg/panel.png" alt="The ModuleModo panel and the redo panel (a screenshot of an older version)" loading="lazy"><figcaption>The ModuleModo panel and the redo panel (a screenshot of an older version)</figcaption></figure></div></div>
+<div class="step"><div class="num">4</div><div class="body"><h3>Tune it in the redo panel</h3><p>Open <b>Wall Module</b> at the bottom left of the viewport. Change the width, height, window size, height from the floor, depth, arch, frame, shutters and more. The module updates at once. The panel stays only until your next action, so tune the module right after you add it.</p></div></div>
+<div class="step"><div class="num">5</div><div class="body"><h3>Build a wall</h3><p>A module is 3 m wide by default (the ground floor can be 4 m high), so snap them to a 3 m grid while moving. The edges of neighbouring modules weld, because only corner vertices sit on them. Use the Underground, Ground Band and Attic modules to finish a building at the bottom and at the top.</p></div></div>
+<div class="step"><div class="num">6</div><div class="body"><h3>Save your own preset</h3><p>Happy with a setup? Open <b>My Presets</b> at the bottom of the panel and press <b>Save Settings as Preset...</b>. Give it a name. It becomes a button of your own with a cross to delete it. Presets are kept in the add-on's user folder, so they survive updates.</p></div></div>
+<div class="step"><div class="num">7</div><div class="body"><h3>Export to FBX</h3><p>Select the modules, set the folder in the <b>Export</b> block and press <b>Export FBX</b>. Every module is saved as its own file at the world origin, together with its shutters. <b>Open Folder</b> shows the folder. The file name follows the module name, for example <code>win_1p4-1p2-winsill-corn</code>: kind, height, width and features, with <code>p</code> as the decimal mark.</p></div></div>
+
+<div class="note">Want to see what the generator does? <a href="window.html">Model the same kind of window by hand</a>: plane, inset, extrude.</div>
+
+</main>
+<footer>ModuleModo is free and open source under GPL v3 or later. Blender 5.2+.</footer>
+</body>
+</html>

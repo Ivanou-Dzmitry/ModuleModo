@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ModuleModo</title>
+<meta name="description" content="Процедурные лоуполи-модули стен для Blender 5.2+: окна, двери, углы, балконы, лоджии и входы с чистой топологией.">
+<link rel="stylesheet" href="../site.css">
+</head>
+<body>
+<header class="hero">
+<h1>ModuleModo</h1>
+<p>Процедурные лоуполи-модули стен для Blender 5.2+: окна, двери, углы, балконы, лоджии и входы с чистой топологией.</p>
+<a class="btn solid" href="https://github.com/Ivanou-Dzmitry/ModuleModo/releases/latest">Скачать</a><a class="btn" href="https://github.com/Ivanou-Dzmitry/ModuleModo">Открыть на GitHub</a>
+</header>
+<div class="bar"><nav><a class="here" href="index.html">Руководство</a><span class="sep">·</span><a href="tutorial.html">Туториал</a><span class="sep">·</span><a href="window.html">Окно вручную</a></nav><div class="lang"><a href="../index.html">ENG</a> <span class="sep">|</span> <a class="on" href="index.html">RU</a></div></div>
+<main>
+
+<p class="lead">Добавьте модуль стены 3 x 3 м одним кликом, подправьте его в панели настроек и собирайте из модулей дом. Каждый модуль состоит только из четырёхугольников и треугольников, а на его краях только угловые точки, поэтому соседние модули сшиваются без лишних вершин.</p>
+<figure><img src="../docimg/preview.png" alt="Модули ModuleModo" loading="lazy"></figure>
+<div class="cta"><a href="tutorial.html">Начать с туториала</a><a class="alt" href="window.html">Окно вручную</a></div>
+
+<h2>Что внутри</h2>
+<div class="grid">
+<div class="card"><h3>Окна и двери</h3><p>Прямые, круглые и стрельчатые проёмы, от 1 до 3 в ряд, с подоконником, рамкой (в том числе утопленной), наличником, замковым камнем, панелью и ставнями.</p></div>
+<div class="card"><h3>Углы и эркеры</h3><p>Внешний и внутренний углы с обходящим цоколем и карнизом, эркеры скошенные и прямоугольные, в том числе на всю высоту для стопки этажей.</p></div>
+<div class="card"><h3>Балкон, лоджия, вход</h3><p>Балкон, лоджия (и с нишей под ней для первых этажей), вход с крыльцом или лестницей и козырёк.</p></div>
+<div class="card"><h3>Чистая топология</h3><p>Без n-gon, Т-стыков и дублей. На краях модуля только углы, поэтому модули ставятся друг на друга и сшиваются.</p></div>
+<div class="card"><h3>Пресеты и экспорт</h3><p>Свои настройки сохраняются как кнопка, каждый выбранный модуль экспортируется в свой FBX. Имя модуля строится из его настроек.</p></div>
+<div class="card"><h3>Готово для игры</h3><p>Авто-UV, сглаживание по углу без модификатора, пивот снизу по центру или в углу, подземный и чердачный модули.</p></div>
+</div>
+
+<h2>Галерея</h2>
+<div class="shots">
+<figure><img src="../docimg/preview_pointed.png" alt="Стрельчатая арка со ставнями" loading="lazy"><figcaption>Стрельчатая арка со ставнями</figcaption></figure><figure><img src="../docimg/preview_frame.png" alt="Рамки окон, в том числе утопленные" loading="lazy"><figcaption>Рамки окон, в том числе утопленные</figcaption></figure><figure><img src="../docimg/preview_corner.png" alt="Внешний угловой модуль" loading="lazy"><figcaption>Внешний угловой модуль</figcaption></figure><figure><img src="../docimg/preview_bay.png" alt="Эркеры" loading="lazy"><figcaption>Эркеры</figcaption></figure><figure><img src="../docimg/preview_loggia.png" alt="Лоджия" loading="lazy"><figcaption>Лоджия</figcaption></figure><figure><img src="../docimg/preview_stairs.png" alt="Вход с лестницей" loading="lazy"><figcaption>Вход с лестницей</figcaption></figure>
+</div>
+<figure><img src="../docimg/building.png" alt="Дом из модулей" loading="lazy"><figcaption>Дом, собранный из модулей.</figcaption></figure>
+
+<h2>Документация</h2>
+<ul>
+<li><a href="tutorial.html">Туториал</a>: установка, добавление модуля, настройка, пресет и экспорт.</li>
+<li><a href="window.html">Окно вручную</a>: плоскость, Inset и Extrude, которые генератор делает за вас.</li>
+<li><a href="https://github.com/Ivanou-Dzmitry/ModuleModo/blob/main/ModuleModo_manual_ru.md">Подробное руководство</a> и <a href="https://github.com/Ivanou-Dzmitry/ModuleModo/blob/main/README.md">README на английском</a>.</li>
+<li><a href="https://github.com/Ivanou-Dzmitry/ModuleModo/releases">Релизы</a> с файлом house_modules.zip.</li>
+<li><a href="../tools/refboard/">Refboard Builder</a>: браузерный инструмент для референс-досок домов и модулей.</li>
+</ul>
+
+</main>
+<footer>ModuleModo бесплатный, с открытым кодом, лицензия GPL v3 или новее. Blender 5.2+.</footer>
+</body>
+</html>

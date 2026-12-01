@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Туториал для новичков</title>
+<meta name="description" content="От установки до первого FBX за семь коротких шагов.">
+<link rel="stylesheet" href="../site.css">
+</head>
+<body>
+<header class="hero">
+<h1>Туториал для новичков</h1>
+<p>От установки до первого FBX за семь коротких шагов.</p>
+
+</header>
+<div class="bar"><nav><a href="index.html">Руководство</a><span class="sep">·</span><a class="here" href="tutorial.html">Туториал</a><span class="sep">·</span><a href="window.html">Окно вручную</a></nav><div class="lang"><a href="../tutorial.html">ENG</a> <span class="sep">|</span> <a class="on" href="tutorial.html">RU</a></div></div>
+<main>
+
+<p class="lead">Нужен Blender 5.2 или новее. Моделить ничего не надо: модули генерируются.</p>
+<div class="step"><div class="num">1</div><div class="body"><h3>Установите аддон</h3><p>Скачайте <code>house_modules.zip</code> из <a href="https://github.com/Ivanou-Dzmitry/ModuleModo/releases/latest">последнего релиза</a>. В Blender откройте <b>Edit &gt; Preferences &gt; Get Extensions</b>, нажмите стрелку в правом верхнем углу, выберите <b>Install from Disk...</b> и укажите zip. Включите <b>ModuleModo</b>, если он не включился сам. Архив не распаковывайте.</p></div></div>
+<div class="step"><div class="num">2</div><div class="body"><h3>Откройте панель</h3><p>В 3D-вьюпорте нажмите <kbd>N</kbd> и откройте вкладку <b>ModuleModo</b>. Кнопки сгруппированы по разделам: Windows, Doors and Entrance, Corners, Bay Windows, Balcony and Loggia, Other. Можно и через <b>Add &gt; Mesh &gt; Wall Module</b>.</p></div></div>
+<div class="step"><div class="num">3</div><div class="body"><h3>Нажмите кнопку модуля</h3><p>Нажмите <b>Windows &gt; With Sill</b>. В точке 3D-курсора появится стена 3 x 3 м с окном. Нажмите другую кнопку, чтобы добавить другой модуль.</p><figure><img src="../docimg/panel.png" alt="Панель ModuleModo и панель настроек (скриншот старой версии)" loading="lazy"><figcaption>Панель ModuleModo и панель настроек (скриншот старой версии)</figcaption></figure></div></div>
+<div class="step"><div class="num">4</div><div class="body"><h3>Настройте в панели Redo</h3><p>Откройте <b>Wall Module</b> внизу слева во вьюпорте. Меняйте ширину, высоту, размер окна, высоту от пола, глубину, арку, рамку, ставни и другое. Модуль перестраивается сразу. Панель живёт до следующего действия, поэтому настраивайте модуль сразу после добавления.</p></div></div>
+<div class="step"><div class="num">5</div><div class="body"><h3>Соберите стену</h3><p>Модуль по умолчанию шириной 3 м (первый этаж может быть высотой 4 м), поэтому двигайте их по сетке 3 м. Края соседних модулей сшиваются, потому что на них только угловые вершины. Подземный модуль, Ground Band и чердак закрывают дом снизу и сверху.</p></div></div>
+<div class="step"><div class="num">6</div><div class="body"><h3>Сохраните свой пресет</h3><p>Нашли удачную настройку? Откройте <b>My Presets</b> внизу панели и нажмите <b>Save Settings as Preset...</b>. Дайте имя. Появится ваша кнопка с крестиком для удаления. Пресеты лежат в пользовательской папке аддона, поэтому переживают обновления.</p></div></div>
+<div class="step"><div class="num">7</div><div class="body"><h3>Экспортируйте в FBX</h3><p>Выделите модули, укажите папку в блоке <b>Export</b> и нажмите <b>Export FBX</b>. Каждый модуль сохраняется отдельным файлом в нуле мира вместе со ставнями. <b>Open Folder</b> открывает папку. Имя файла строится из имени модуля, например <code>win_1p4-1p2-winsill-corn</code>: тип, высота, ширина и признаки, <code>p</code> вместо десятичной точки.</p></div></div>
+
+<div class="note">Хотите увидеть, что делает генератор? <a href="window.html">Смоделируйте такое же окно вручную</a>: плоскость, Inset, Extrude.</div>
+
+</main>
+<footer>ModuleModo бесплатный, с открытым кодом, лицензия GPL v3 или новее. Blender 5.2+.</footer>
+</body>
+</html>
