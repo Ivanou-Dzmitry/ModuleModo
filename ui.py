@@ -3,8 +3,8 @@ from pathlib import Path
 
 import bpy
 
-from . import exporter
-from .operators import HOUSE_OT_add_wall_module
+from . import exporter, live
+from .operators import HOUSE_OT_add_wall_module, draw_settings
 
 
 def _read_version():
@@ -200,6 +200,38 @@ def draw_sections(layout):
                 _add_button(row, text, preset_name)
 
 
+class HOUSE_PT_active(bpy.types.Panel):
+    """The settings of the selected module: change one and the module is rebuilt."""
+    bl_label = "Active Module"
+    bl_idname = "HOUSE_PT_active"
+    bl_space_type = 'VIEW_3D'
+    bl_region_type = 'UI'
+    bl_category = "ModuleModo"
+
+    @classmethod
+    def poll(cls, context):
+        return live.is_live(context.object) or live.has_stamp(context.object)
+
+    def draw(self, context):
+        layout = self.layout
+        obj = context.object
+        if live.has_stamp(obj):
+            col = layout.column(align=True)
+            col.label(text="Made before editing was added.")
+            col.operator(live.HOUSE_OT_make_live.bl_idname, icon='MODIFIER')
+            return
+        self.bl_label = "Active Module: " + obj.name
+        if obj.mode != 'OBJECT':
+            layout.label(text="Go back to Object Mode to change it", icon='INFO')
+            return
+        row = layout.row(align=True)
+        row.prop(context.window_manager, "house_handles", toggle=True, icon='GIZMO')
+        row.operator(live.HOUSE_OT_reset.bl_idname, text="Reset", icon='LOOP_BACK')
+        if context.window_manager.house_handles and obj.module_modo.opening in {'WINDOW', 'DOOR'}:
+            layout.label(text="Drag the arrows in the viewport", icon='INFO')
+        draw_settings(layout, obj.module_modo, compact=True)
+
+
 class HOUSE_PT_modules(bpy.types.Panel):
     bl_label = "ModuleModo"
     bl_idname = "HOUSE_PT_modules"
@@ -214,7 +246,7 @@ class HOUSE_PT_modules(bpy.types.Panel):
         exporter.draw_presets(self.layout, context)
 
 
-classes = (HOUSE_PT_modules,)
+classes = (HOUSE_PT_active, HOUSE_PT_modules)
 
 
 def register():

@@ -9,7 +9,7 @@ from bpy_extras.object_utils import AddObjectHelper, object_data_add
 from . import generator
 
 STAMP = "moduleModo"       # custom property of a module: the settings it was made with, as JSON
-_NOT_SETTINGS = {"rna_type", "align", "location", "rotation"}
+_NOT_SETTINGS = {"rna_type", "align", "location", "rotation", "live"}
 
 
 def snapshot(props):
@@ -168,7 +168,7 @@ class HOUSE_OT_add_wall_module(bpy.types.Operator, AddObjectHelper):
     gap: FloatProperty(name="Gap", description="Distance between neighbouring openings", default=0.5, min=0.15, soft_max=3.0, unit='LENGTH')
     door_width: FloatProperty(name="Door Width", default=0.9, min=0.1, soft_max=3.0, unit='LENGTH')
     door_height: FloatProperty(name="Door Height", default=2.1, min=0.2, soft_max=4.0, unit='LENGTH')
-    door_step: FloatProperty(name="Door Step", description="Threshold: how far the door sits above the slab", default=0.1, min=0.0, soft_max=0.5, unit='LENGTH')
+    door_step: FloatProperty(name="Door Step", description="Threshold: how far the door sits above the slab", default=0.1, min=0.05, soft_max=0.5, unit='LENGTH')
     flip: BoolProperty(name="Door on Right", default=False)
     bay_width: FloatProperty(name="Bay Width", description="Width of the bay where it meets the wall", default=2.6, min=0.8, soft_max=6.0, unit='LENGTH')
     bay_depth: FloatProperty(name="Bay Depth", description="How far the bay sticks out of the wall", default=0.8, min=0.2, soft_max=3.0, unit='LENGTH')
@@ -216,7 +216,7 @@ class HOUSE_OT_add_wall_module(bpy.types.Operator, AddObjectHelper):
     niche_height: FloatProperty(name="Niche Height", description="Height of the niche; it has to stay below the loggia floor", default=1.0, min=0.3, soft_max=3.0, unit='LENGTH')
     niche_depth: FloatProperty(name="Niche Depth", description="How deep the niche is cut into the wall", default=1.0, min=0.2, soft_max=4.0, unit='LENGTH')
     niche_margin: FloatProperty(name="Pier Width", description="Wall left on both sides of the niche", default=0.1, min=0.03, soft_max=0.6, unit='LENGTH')
-    depth: FloatProperty(name="Depth", description="How deep the opening is pushed into the wall (towards -Y)", default=0.2, min=0.0, soft_max=1.0, unit='LENGTH')
+    depth: FloatProperty(name="Depth", description="How deep the opening is pushed into the wall (towards -Y)", default=0.2, min=0.0, soft_max=1.0, max=2.0, unit='LENGTH')
     offset_x: FloatProperty(name="Offset X", description="Shift from the module center", default=0.0, soft_min=-5.0, soft_max=5.0, unit='LENGTH')
     sill_height: FloatProperty(name="Height from Floor", default=0.9, min=0.0, soft_max=5.0, unit='LENGTH')
 
@@ -233,16 +233,18 @@ class HOUSE_OT_add_wall_module(bpy.types.Operator, AddObjectHelper):
     arch_segments: IntProperty(name="Segments", default=8, min=2, max=32)
 
     shutters: BoolProperty(name="Shutters", description="Two plates on the wall beside the window; over an arch they follow the arch. They are separate meshes lying on the wall, not part of it", default=False)
-    shutter_depth: FloatProperty(name="Shutter Depth", description="How far the shutters stick out of the wall", default=0.03, min=0.01, soft_max=0.2, unit='LENGTH')
+    shutter_depth: FloatProperty(name="Shutter Depth", description="How far the shutters stick out of the wall", default=0.03, min=0.01, soft_max=0.2, max=0.3, unit='LENGTH')
     below_ground: BoolProperty(name="Below Ground", description="Build the module below level 0: its top edge is at Z=0 and it grows downwards. The pivot stays at Z=0 (for the underground band of a building)", default=False)
     pediment: BoolProperty(name="Pediment", description="A triangular gable over a straight top instead of the trapezoid lintel", default=False)
     keystone: BoolProperty(name="Keystone", description="A wedge-shaped block on the crown of the arch band (or of the frame over an arch), wider at the top and higher than the band. A separate piece, not stitched to the band", default=False)
     keystone_width: FloatProperty(name="Keystone Width", description="Width of the bottom of the keystone", default=0.2, min=0.05, soft_max=0.6, unit='LENGTH')
     keystone_height: FloatProperty(name="Keystone Height", description="How far the keystone rises above the outer edge of the band", default=0.12, min=0.02, soft_max=0.4, unit='LENGTH')
-    keystone_depth: FloatProperty(name="Keystone Depth", description="How far the keystone sticks out of the band", default=0.04, min=0.01, soft_max=0.2, unit='LENGTH')
+    keystone_depth: FloatProperty(name="Keystone Depth", description="How far the keystone sticks out of the band", default=0.04, min=0.01, soft_max=0.2, max=0.5, unit='LENGTH')
     panel: BoolProperty(name="Panel under Window", description="A rectangle of the wall pushed out (or in) under the window", default=False)
     panel_height: FloatProperty(name="Panel Height", default=0.5, min=0.1, soft_max=1.5, unit='LENGTH')
     panel_depth: FloatProperty(name="Panel Depth", description="How far the panel sticks out of the wall; a negative value sinks it into the wall", default=0.03, min=-0.3, max=0.3, unit='LENGTH')
+    panel_gap: FloatProperty(name="Gap below Sill", description="Distance from the sill (or the frame, or the window) down to the panel", default=0.06, min=0.06, soft_max=0.6, unit='LENGTH')
+    panel_inset: FloatProperty(name="Side Inset", description="How much narrower the panel is than the window (than its sill or frame), on each side", default=0.06, min=0.06, soft_max=0.5, unit='LENGTH')
     panel_top: BoolProperty(name="Panel above Window", description="A rectangle of the wall pushed out (or in) above the window. Not over arches and pediments", default=False)
     panel_top_height: FloatProperty(name="Panel Height", default=0.25, min=0.1, soft_max=1.0, unit='LENGTH')
     panel_top_gap: FloatProperty(name="Gap above Window", description="Distance from the top of the window (or its frame and trim) to the panel", default=0.15, min=0.06, soft_max=0.6, unit='LENGTH')
@@ -250,7 +252,7 @@ class HOUSE_OT_add_wall_module(bpy.types.Operator, AddObjectHelper):
     panel_top_depth: FloatProperty(name="Panel Depth", description="How far the panel sticks out of the wall; a negative value sinks it into the wall", default=0.03, min=-0.3, max=0.3, unit='LENGTH')
     belt: BoolProperty(name="Belt Course", description="A thin band across the wall above the openings, with a plain strip of wall above it", default=False)
     belt_height: FloatProperty(name="Belt Height", default=0.12, min=0.03, soft_max=0.5, unit='LENGTH')
-    belt_depth: FloatProperty(name="Belt Depth", description="How far the belt sticks out of the wall", default=0.06, min=0.02, soft_max=0.5, unit='LENGTH')
+    belt_depth: FloatProperty(name="Belt Depth", description="How far the belt sticks out of the wall", default=0.06, min=0.02, soft_max=0.5, max=1.0, unit='LENGTH')
     belt_gap: FloatProperty(name="Wall above Belt", description="Plain wall between the belt and the top of the module", default=0.3, min=0.0, soft_max=1.0, unit='LENGTH')
     pilasters: EnumProperty(
         name="Pilasters",
@@ -263,20 +265,20 @@ class HOUSE_OT_add_wall_module(bpy.types.Operator, AddObjectHelper):
         default='NONE',
     )
     pilaster_width: FloatProperty(name="Pilaster Width", default=0.25, min=0.05, soft_max=0.8, unit='LENGTH')
-    pilaster_depth: FloatProperty(name="Pilaster Depth", description="How far the pilasters stick out of the wall", default=0.1, min=0.02, soft_max=0.5, unit='LENGTH')
+    pilaster_depth: FloatProperty(name="Pilaster Depth", description="How far the pilasters stick out of the wall", default=0.1, min=0.02, soft_max=0.5, max=1.0, unit='LENGTH')
 
     frame: BoolProperty(name="Window Frame", description="Two posts and a head round the window, extruded out of the wall; over an arch the head is an arch band. Replaces the trim", default=False)
-    frame_width: FloatProperty(name="Frame Width", default=0.12, min=0.03, soft_max=0.5, unit='LENGTH')
-    frame_depth: FloatProperty(name="Frame Depth", description="How far the frame sticks out of the wall, or how deep it is pushed into it when the frame is recessed", default=0.04, min=0.02, soft_max=0.3, unit='LENGTH')
+    frame_width: FloatProperty(name="Frame Width", default=0.12, min=0.05, soft_max=0.5, unit='LENGTH')
+    frame_depth: FloatProperty(name="Frame Depth", description="How far the frame sticks out of the wall, or how deep it is pushed into it when the frame is recessed", default=0.04, min=0.02, soft_max=0.3, max=0.5, unit='LENGTH')
     frame_recess: BoolProperty(name="Recessed Frame", description="Push the frame into the wall: the hole follows the outer edge of the frame, and the window steps in once more behind it. A sill still sticks out under the frame", default=False)
     trim: BoolProperty(name="Window Trim", description="A trapezoid lintel over a straight top, an arch band round an arch, extruded out of the wall", default=False)
     trim_height: FloatProperty(name="Lintel Height", default=0.35, min=0.05, soft_max=1.0, unit='LENGTH')
     trim_flare: FloatProperty(name="Lintel Flare", description="How much wider the lintel is than the window on each side, at its top", default=0.15, min=0.0, soft_max=0.6, unit='LENGTH')
     trim_width: FloatProperty(name="Arch Band Width", default=0.2, min=0.03, soft_max=0.6, unit='LENGTH')
-    trim_depth: FloatProperty(name="Trim Depth", description="How far the trim sticks out of the wall", default=0.06, min=0.02, soft_max=0.3, unit='LENGTH')
+    trim_depth: FloatProperty(name="Trim Depth", description="How far the trim sticks out of the wall", default=0.06, min=0.02, soft_max=0.3, max=0.5, unit='LENGTH')
     sill: BoolProperty(name="Window Sill", default=True)
-    sill_thickness: FloatProperty(name="Thickness", default=0.08, min=0.01, soft_max=0.5, unit='LENGTH')
-    sill_depth: FloatProperty(name="Depth", description="How far the sill sticks out of the wall", default=0.1, min=0.01, soft_max=0.5, unit='LENGTH')
+    sill_thickness: FloatProperty(name="Thickness", default=0.08, min=0.05, soft_max=0.5, unit='LENGTH')
+    sill_depth: FloatProperty(name="Depth", description="How far the sill sticks out of the wall", default=0.1, min=0.01, soft_max=0.5, max=2.0, unit='LENGTH')
 
     slab: BoolProperty(name="Balcony Slab", description="Slab under the door and window; the door stands on it", default=True)
     slab_thickness: FloatProperty(name="Thickness", default=0.2, min=0.02, soft_max=0.6, unit='LENGTH')
@@ -285,11 +287,11 @@ class HOUSE_OT_add_wall_module(bpy.types.Operator, AddObjectHelper):
     slab_offset: FloatProperty(name="Bottom Offset", description="Wall strip below the slab", default=0.1, min=0.0, soft_max=1.0, unit='LENGTH')
 
     base: BoolProperty(name="Plinth", description="Rectangular band along the bottom of the module, sticking out of the wall", default=False)
-    base_height: FloatProperty(name="Height", default=0.3, min=0.02, soft_max=1.0, unit='LENGTH')
-    base_depth: FloatProperty(name="Depth", description="How far the plinth sticks out of the wall", default=0.15, min=0.02, soft_max=1.0, unit='LENGTH')
+    base_height: FloatProperty(name="Height", default=0.3, min=0.02, soft_max=1.0, max=1.0, unit='LENGTH')
+    base_depth: FloatProperty(name="Depth", description="How far the plinth sticks out of the wall", default=0.15, min=0.02, soft_max=1.0, max=1.5, unit='LENGTH')
     cornice: BoolProperty(name="Cornice", description="Rectangular band along the top of the module, sticking out of the wall", default=False)
-    cornice_height: FloatProperty(name="Height", default=0.3, min=0.02, soft_max=1.0, unit='LENGTH')
-    cornice_depth: FloatProperty(name="Depth", description="How far the cornice sticks out of the wall", default=0.25, min=0.02, soft_max=1.0, unit='LENGTH')
+    cornice_height: FloatProperty(name="Height", default=0.3, min=0.02, soft_max=1.0, max=1.0, unit='LENGTH')
+    cornice_depth: FloatProperty(name="Depth", description="How far the cornice sticks out of the wall", default=0.25, min=0.02, soft_max=1.0, max=1.5, unit='LENGTH')
 
     smooth: BoolProperty(name="Smooth by Angle", description="Smooth shading for edges flatter than the angle; sharper edges stay hard", default=True)
     smooth_angle: FloatProperty(name="Angle", default=math.radians(30), min=0.0, max=math.radians(180), subtype='ANGLE')
@@ -297,370 +299,233 @@ class HOUSE_OT_add_wall_module(bpy.types.Operator, AddObjectHelper):
     uv_margin: FloatProperty(name="UV Margin", description="Margin left between packed UV islands", default=0.01, min=0.0, max=0.5, subtype='FACTOR')
 
     def draw(self, context):
-        layout = self.layout
-        layout.use_property_split = True
-        layout.use_property_decorate = False
-
-        col = layout.column(align=True)
-        col.prop(self, "width")
-        col.prop(self, "height")
-        if self.opening not in {'CORNER', 'INNER_CORNER'}:
-            layout.prop(self, "pivot")
-            layout.prop(self, "below_ground")
-
-        layout.separator()
-        layout.prop(self, "opening", expand=True)
-        balcony = self.opening in {'BALCONY', 'LOGGIA'}
-        loggia = self.opening == 'LOGGIA'
-        entrance = self.opening == 'ENTRANCE'
-        windowed = self.opening in {'WINDOW', 'CORNER', 'INNER_CORNER', 'BAY'}
-        bay = self.opening == 'BAY'
-        if self.opening in {'CORNER', 'INNER_CORNER'}:
-            layout.prop(self, "corner_walls", expand=True)
-        if self.opening != 'NONE':
-            col = layout.column(align=True)
-            if bay:
-                col.prop(self, "bay_full")
-                if not self.bay_full:
-                    col.prop(self, "bay_width", slider=True)
-                col.prop(self, "bay_depth", slider=True)
-                col.prop(self, "bay_splay", slider=True)
-                if not self.bay_full:
-                    col.prop(self, "bay_floor", slider=True)
-                    col.prop(self, "bay_height", slider=True)
-                col.prop(self, "bay_side_windows")
-                col = layout.column(align=True)
-            if loggia:
-                col.prop(self, "loggia_content", expand=True)
-                col.prop(self, "loggia_width", slider=True)
-                col.prop(self, "loggia_height", slider=True)
-                col.prop(self, "loggia_depth", slider=True)
-                col.prop(self, "loggia_floor", slider=True)
-                col.prop(self, "parapet_height", slider=True)
-                col.prop(self, "parapet_thickness", slider=True)
-                col.prop(self, "niche")
-                if self.niche:
-                    col.prop(self, "niche_height", slider=True)
-                    col.prop(self, "niche_depth", slider=True)
-                    col.prop(self, "niche_margin", slider=True)
-                col = layout.column(align=True)
-            if balcony:
-                col.prop(self, "door_width", slider=True)
-                col.prop(self, "door_height", slider=True)
-                if not (loggia and self.loggia_content == 'DOOR'):
-                    col.prop(self, "open_width", text="Window Width", slider=True)
-                    col.prop(self, "open_height", text="Window Height", slider=True)
-                    col.prop(self, "gap", slider=True)
-                    col.prop(self, "flip")
-            elif entrance:
-                col.prop(self, "door_width", slider=True)
-                col.prop(self, "door_height", slider=True)
-                col.prop(self, "door_step", slider=True)
-                col.prop(self, "count", slider=True)
-                if self.count > 1:
-                    col.prop(self, "gap", slider=True)
-            else:
-                col.prop(self, "open_width", slider=True)
-                col.prop(self, "open_height", slider=True)
-                if self.opening == 'DOOR':
-                    col.prop(self, "door_step", slider=True)
-            col.prop(self, "depth", slider=True)
-            col.prop(self, "offset_x", slider=True)
-            if not balcony and not entrance and not bay:
-                col.prop(self, "count", slider=True)
-                if self.count > 1:
-                    if windowed:
-                        col.prop(self, "direction")
-                    col.prop(self, "gap", slider=True)
-                if windowed:
-                    col.prop(self, "sill_height", slider=True)
-            layout.prop(self, "arch")
-            if self.arch:
-                layout.prop(self, "arch_type", expand=True)
-                col = layout.column(align=True)
-                col.prop(self, "arch_rise", slider=True)
-                col.prop(self, "arch_segments", slider=True)
-
-            if entrance:
-                layout.prop(self, "stairs")
-                if self.stairs:
-                    col = layout.column(align=True)
-                    col.prop(self, "stairs_height", slider=True)
-                    col.prop(self, "stairs_steps", slider=True)
-                    col.prop(self, "stairs_tread", slider=True)
-                    col.prop(self, "stairs_landing", slider=True)
-                else:
-                    layout.prop(self, "porch")
-                if self.porch and not self.stairs:
-                    col = layout.column(align=True)
-                    col.prop(self, "porch_thickness", text="Porch Thickness", slider=True)
-                    col.prop(self, "porch_depth", text="Porch Depth", slider=True)
-                layout.prop(self, "canopy")
-                if self.canopy:
-                    col = layout.column(align=True)
-                    col.prop(self, "canopy_thickness", text="Canopy Thickness", slider=True)
-                    col.prop(self, "canopy_depth", text="Canopy Depth", slider=True)
-                    col.prop(self, "canopy_gap", slider=True)
-                layout.prop(self, "porch_margin", slider=True)
-            if self.opening in {'WINDOW', 'DOOR', 'CORNER', 'INNER_CORNER', 'BAY'}:
-                layout.prop(self, "frame")
-                if self.frame:
-                    col = layout.column(align=True)
-                    col.prop(self, "frame_width", slider=True)
-                    col.prop(self, "frame_depth", slider=True)
-                    col.prop(self, "frame_recess")
-                layout.prop(self, "trim")
-                if self.trim and not self.frame:
-                    col = layout.column(align=True)
-                    col.prop(self, "trim_height", slider=True)
-                    col.prop(self, "trim_flare", slider=True)
-                    col.prop(self, "trim_width", slider=True)
-                    col.prop(self, "trim_depth", slider=True)
-                    if not self.arch:
-                        col.prop(self, "pediment")
-                if self.arch and (self.trim or self.frame):
-                    layout.prop(self, "keystone")
-                    if self.keystone:
-                        col = layout.column(align=True)
-                        col.prop(self, "keystone_width", slider=True)
-                        col.prop(self, "keystone_height", slider=True)
-                        col.prop(self, "keystone_depth", slider=True)
-
-            if self.opening == 'WINDOW':
-                layout.prop(self, "shutters")
-                if self.shutters:
-                    layout.prop(self, "shutter_depth", slider=True)
-
-            if self.opening in {'WINDOW', 'CORNER', 'INNER_CORNER', 'BAY'}:
-                layout.prop(self, "panel")
-                if self.panel:
-                    col = layout.column(align=True)
-                    col.prop(self, "panel_height", slider=True)
-                    col.prop(self, "panel_depth", slider=True)
-                layout.prop(self, "panel_top")
-                if self.panel_top:
-                    col = layout.column(align=True)
-                    col.prop(self, "panel_top_height", text="Top Panel Height", slider=True)
-                    col.prop(self, "panel_top_gap", slider=True)
-                    col.prop(self, "panel_top_inset", slider=True)
-                    col.prop(self, "panel_top_depth", text="Top Panel Depth", slider=True)
-
-            if self.opening in {'WINDOW', 'BALCONY', 'LOGGIA', 'CORNER', 'INNER_CORNER', 'BAY'}:
-                layout.prop(self, "sill")
-                if self.sill:
-                    col = layout.column(align=True)
-                    col.prop(self, "sill_thickness", slider=True)
-                    col.prop(self, "sill_depth", slider=True)
-
-            if self.opening == 'BALCONY':
-                layout.prop(self, "slab")
-                if self.slab:
-                    col = layout.column(align=True)
-                    col.prop(self, "slab_thickness", text="Slab Thickness", slider=True)
-                    col.prop(self, "slab_depth", text="Slab Depth", slider=True)
-                    col.prop(self, "door_step", slider=True)
-                    col.prop(self, "slab_margin", slider=True)
-                    col.prop(self, "slab_offset", slider=True)
-        if self.opening != 'BAY' or self.bay_full:   # an ordinary bay does not use the plinth and the cornice
-            layout.separator()
-            layout.prop(self, "base")
-            if self.base:
-                col = layout.column(align=True)
-                col.prop(self, "base_height", text="Plinth Height", slider=True)
-                col.prop(self, "base_depth", text="Plinth Depth", slider=True)
-            layout.prop(self, "cornice")
-            if self.cornice:
-                col = layout.column(align=True)
-                col.prop(self, "cornice_height", text="Cornice Height", slider=True)
-                col.prop(self, "cornice_depth", text="Cornice Depth", slider=True)
-        if self.opening != 'BAY':
-            layout.prop(self, "belt")
-            if self.belt:
-                col = layout.column(align=True)
-                col.prop(self, "belt_height", slider=True)
-                col.prop(self, "belt_depth", slider=True)
-                col.prop(self, "belt_gap", slider=True)
-        if self.opening in {'WINDOW', 'DOOR', 'NONE', 'CORNER', 'INNER_CORNER'}:
-            layout.prop(self, "pilasters", expand=True)
-            if self.pilasters != 'NONE':
-                col = layout.column(align=True)
-                col.prop(self, "pilaster_width", slider=True)
-                col.prop(self, "pilaster_depth", slider=True)
-                if self.base or self.cornice or self.belt:
-                    layout.label(text="Not used with a plinth, cornice or belt", icon='INFO')
-
-        layout.separator()
-        layout.prop(self, "smooth")
-        if self.smooth:
-            layout.prop(self, "smooth_angle", slider=True)
-        layout.prop(self, "uvs")
-        if self.uvs:
-            layout.prop(self, "uv_margin")
-        layout.prop(self, "align")
-        layout.prop(self, "location")
-        layout.prop(self, "rotation")
+        draw_settings(self.layout, self)
 
     def execute(self, context):
-        params = {
-            "width": self.width,
-            "height": self.height,
-            "depth": self.depth,
-            "count": self.count,
-            "direction": self.direction,
-            "gap": self.gap,
-            "opening": self.opening,
-            "open_width": self.open_width,
-            "open_height": self.open_height,
-            "offset_x": self.offset_x,
-            "sill_height": self.sill_height,
-            "arch": self.arch,
-            "arch_type": self.arch_type,
-            "arch_rise": self.arch_rise,
-            "arch_segments": self.arch_segments,
-            "sill": self.sill,
-            "sill_thickness": self.sill_thickness,
-            "sill_depth": self.sill_depth,
-            "door_width": self.door_width,
-            "door_height": self.door_height,
-            "flip": self.flip,
-            "loggia_content": self.loggia_content,
-            "loggia_width": self.loggia_width,
-            "loggia_height": self.loggia_height,
-            "loggia_depth": self.loggia_depth,
-            "loggia_floor": self.loggia_floor,
-            "parapet_height": self.parapet_height,
-            "parapet_thickness": self.parapet_thickness,
-            "niche": self.niche,
-            "niche_height": self.niche_height,
-            "niche_depth": self.niche_depth,
-            "niche_margin": self.niche_margin,
-            "door_step": self.door_step,
-            "shutters": self.shutters,
-            "shutter_depth": self.shutter_depth,
-            "pediment": self.pediment,
-            "keystone": self.keystone,
-            "keystone_width": self.keystone_width,
-            "keystone_height": self.keystone_height,
-            "keystone_depth": self.keystone_depth,
-            "panel": self.panel,
-            "panel_height": self.panel_height,
-            "panel_depth": self.panel_depth,
-            "panel_top": self.panel_top,
-            "panel_top_height": self.panel_top_height,
-            "panel_top_gap": self.panel_top_gap,
-            "panel_top_inset": self.panel_top_inset,
-            "panel_top_depth": self.panel_top_depth,
-            "belt": self.belt,
-            "belt_height": self.belt_height,
-            "belt_depth": self.belt_depth,
-            "belt_gap": self.belt_gap,
-            "pilasters": self.pilasters,
-            "pilaster_width": self.pilaster_width,
-            "pilaster_depth": self.pilaster_depth,
-            "frame": self.frame,
-            "frame_width": self.frame_width,
-            "frame_depth": self.frame_depth,
-            "frame_recess": self.frame_recess,
-            "trim": self.trim,
-            "trim_height": self.trim_height,
-            "trim_flare": self.trim_flare,
-            "trim_width": self.trim_width,
-            "trim_depth": self.trim_depth,
-            "bay_width": self.bay_width,
-            "bay_depth": self.bay_depth,
-            "bay_splay": self.bay_splay,
-            "bay_full": self.bay_full,
-            "bay_floor": self.bay_floor,
-            "bay_height": self.bay_height,
-            "bay_side_windows": self.bay_side_windows,
-            "corner_walls": self.corner_walls,
-            "base": self.base,
-            "base_height": self.base_height,
-            "base_depth": self.base_depth,
-            "cornice": self.cornice,
-            "cornice_height": self.cornice_height,
-            "cornice_depth": self.cornice_depth,
-            "stairs": self.stairs,
-            "stairs_height": self.stairs_height,
-            "stairs_steps": self.stairs_steps,
-            "stairs_tread": self.stairs_tread,
-            "stairs_landing": self.stairs_landing,
-            "porch": self.porch,
-            "porch_thickness": self.porch_thickness,
-            "porch_depth": self.porch_depth,
-            "porch_margin": self.porch_margin,
-            "canopy": self.canopy,
-            "canopy_thickness": self.canopy_thickness,
-            "canopy_depth": self.canopy_depth,
-            "canopy_gap": self.canopy_gap,
-            "slab": self.slab,
-            "slab_thickness": self.slab_thickness,
-            "slab_depth": self.slab_depth,
-            "slab_margin": self.slab_margin,
-            "slab_offset": self.slab_offset,
-        }
-
-        bm = bmesh.new()
-        generator.build_module(bm, params)
-        below = self.below_ground and self.opening not in {'CORNER', 'INNER_CORNER'}
-        if below:
-            bmesh.ops.translate(bm, verts=list(bm.verts), vec=(0.0, 0.0, -self.height))
-        if self.opening not in {'CORNER', 'INNER_CORNER'}:
-            generator.apply_pivot(bm, self.pivot, self.width)
-
-        mesh = bpy.data.meshes.new("WallModule")
-        bm.to_mesh(mesh)
-        bm.free()
-
-        object_data_add(context, mesh, operator=self)
+        from . import live
         settings = snapshot(self)
-        context.object.name = context.object.data.name = module_name(settings)
-        context.object[STAMP] = json.dumps(settings)
-
-        was_editing = context.mode == 'EDIT_MESH'
-        if was_editing:
-            bpy.ops.object.mode_set(mode='OBJECT')
-        if self.smooth:
-            bpy.ops.object.shade_smooth_by_angle(angle=self.smooth_angle, keep_sharp_edges=False)
-        if self.uvs:
-            self.unwrap()
-        self.add_shutters(context, params)
-        if was_editing:
-            bpy.ops.object.mode_set(mode='EDIT')
+        obj = live.create(context, settings, self)
         return {'FINISHED'}
 
-    def add_shutters(self, context, params):
-        """The shutters are separate objects, children of the module, with their origin on the hinge."""
-        module = context.object
-        parts = generator.build_shutters(params)
-        for part in parts:
-            mesh = bpy.data.meshes.new(part["name"])
-            part["bm"].to_mesh(mesh)
-            part["bm"].free()
-            obj = bpy.data.objects.new(part["name"], mesh)
-            context.collection.objects.link(obj)
-            obj.parent = module
-            x, y, z = part["origin"]
-            obj.location = (x - self.width / 2 if self.pivot == 'CENTER' else x, y, z - (self.height if self.below_ground else 0.0))
-            bpy.ops.object.select_all(action='DESELECT')
-            obj.select_set(True)
-            context.view_layer.objects.active = obj
-            if self.smooth:
-                bpy.ops.object.shade_smooth_by_angle(angle=self.smooth_angle, keep_sharp_edges=False)
-            if self.uvs:
-                self.unwrap()
-        if parts:
-            bpy.ops.object.select_all(action='DESELECT')
-            module.select_set(True)
-            context.view_layer.objects.active = module
 
-    def unwrap(self):
-        """Same recipe as Auto UV in TechArt Tools: cube projection, then pack without rotation."""
-        bpy.ops.object.mode_set(mode='EDIT')
-        bpy.ops.mesh.select_all(action='SELECT')
-        bpy.ops.uv.cube_project()
-        bpy.ops.uv.pack_islands(rotate=False, scale=True, margin=self.uv_margin)
-        bpy.ops.object.mode_set(mode='OBJECT')
+def draw_settings(layout, props, compact=False):
+    """The panel of the settings: the redo panel of the operator and the panel of a live module share it.
+    In a narrow panel (`compact`) the choices are drop-downs, because the names of a row of buttons would be cut."""
+    layout.use_property_split = True
+    layout.use_property_decorate = False
+
+    col = layout.column(align=True)
+    col.prop(props, "width")
+    col.prop(props, "height")
+    if props.opening not in {'CORNER', 'INNER_CORNER'}:
+        layout.prop(props, "pivot")
+        layout.prop(props, "below_ground")
+
+    layout.separator()
+    if compact:
+        wide = layout.column()
+        wide.use_property_split = False       # the buttons take the whole width, with no label column
+        grid = wide.grid_flow(row_major=True, columns=3, even_columns=True, even_rows=True, align=True)
+        for item in props.bl_rna.properties["opening"].enum_items:
+            if item.identifier in {'CORNER', 'INNER_CORNER'} and props.opening != item.identifier:
+                continue    # a corner has no handles and almost no settings: add one with the Modules panel
+            grid.prop_enum(props, "opening", item.identifier, text="Door+Window" if item.identifier == 'BALCONY' else item.name)
+    else:
+        layout.prop(props, "opening", expand=True)
+    balcony = props.opening in {'BALCONY', 'LOGGIA'}
+    loggia = props.opening == 'LOGGIA'
+    entrance = props.opening == 'ENTRANCE'
+    windowed = props.opening in {'WINDOW', 'CORNER', 'INNER_CORNER', 'BAY'}
+    bay = props.opening == 'BAY'
+    if props.opening in {'CORNER', 'INNER_CORNER'}:
+        layout.prop(props, "corner_walls", expand=not compact)
+    if props.opening != 'NONE':
+        col = layout.column(align=True)
+        if bay:
+            col.prop(props, "bay_full")
+            if not props.bay_full:
+                col.prop(props, "bay_width", slider=True)
+            col.prop(props, "bay_depth", slider=True)
+            col.prop(props, "bay_splay", slider=True)
+            if not props.bay_full:
+                col.prop(props, "bay_floor", slider=True)
+                col.prop(props, "bay_height", slider=True)
+            col.prop(props, "bay_side_windows")
+            col = layout.column(align=True)
+        if loggia:
+            col.prop(props, "loggia_content", expand=not compact)
+            col.prop(props, "loggia_width", slider=True)
+            col.prop(props, "loggia_height", slider=True)
+            col.prop(props, "loggia_depth", slider=True)
+            col.prop(props, "loggia_floor", slider=True)
+            col.prop(props, "parapet_height", slider=True)
+            col.prop(props, "parapet_thickness", slider=True)
+            col.prop(props, "niche")
+            if props.niche:
+                col.prop(props, "niche_height", slider=True)
+                col.prop(props, "niche_depth", slider=True)
+                col.prop(props, "niche_margin", slider=True)
+            col = layout.column(align=True)
+        if balcony:
+            col.prop(props, "door_width", slider=True)
+            col.prop(props, "door_height", slider=True)
+            if not (loggia and props.loggia_content == 'DOOR'):
+                col.prop(props, "open_width", text="Window Width", slider=True)
+                col.prop(props, "open_height", text="Window Height", slider=True)
+                col.prop(props, "gap", slider=True)
+                col.prop(props, "flip")
+        elif entrance:
+            col.prop(props, "door_width", slider=True)
+            col.prop(props, "door_height", slider=True)
+            col.prop(props, "door_step", slider=True)
+            col.prop(props, "count", slider=True)
+            if props.count > 1:
+                col.prop(props, "gap", slider=True)
+        else:
+            col.prop(props, "open_width", slider=True)
+            col.prop(props, "open_height", slider=True)
+            if props.opening == 'DOOR':
+                col.prop(props, "door_step", slider=True)
+        col.prop(props, "depth", slider=True)
+        col.prop(props, "offset_x", slider=True)
+        if not balcony and not entrance and not bay:
+            col.prop(props, "count", slider=True)
+            if props.count > 1:
+                if windowed:
+                    col.prop(props, "direction")
+                col.prop(props, "gap", slider=True)
+            if windowed:
+                col.prop(props, "sill_height", slider=True)
+        layout.prop(props, "arch")
+        if props.arch:
+            layout.prop(props, "arch_type", expand=True)
+            col = layout.column(align=True)
+            col.prop(props, "arch_rise", slider=True)
+            col.prop(props, "arch_segments", slider=True)
+
+        if entrance:
+            layout.prop(props, "stairs")
+            if props.stairs:
+                col = layout.column(align=True)
+                col.prop(props, "stairs_height", slider=True)
+                col.prop(props, "stairs_steps", slider=True)
+                col.prop(props, "stairs_tread", slider=True)
+                col.prop(props, "stairs_landing", slider=True)
+            else:
+                layout.prop(props, "porch")
+            if props.porch and not props.stairs:
+                col = layout.column(align=True)
+                col.prop(props, "porch_thickness", text="Porch Thickness", slider=True)
+                col.prop(props, "porch_depth", text="Porch Depth", slider=True)
+            layout.prop(props, "canopy")
+            if props.canopy:
+                col = layout.column(align=True)
+                col.prop(props, "canopy_thickness", text="Canopy Thickness", slider=True)
+                col.prop(props, "canopy_depth", text="Canopy Depth", slider=True)
+                col.prop(props, "canopy_gap", slider=True)
+            layout.prop(props, "porch_margin", slider=True)
+        if props.opening in {'WINDOW', 'DOOR', 'CORNER', 'INNER_CORNER', 'BAY'}:
+            layout.prop(props, "frame")
+            if props.frame:
+                col = layout.column(align=True)
+                col.prop(props, "frame_width", slider=True)
+                col.prop(props, "frame_depth", slider=True)
+                col.prop(props, "frame_recess")
+            layout.prop(props, "trim")
+            if props.trim and not props.frame:
+                col = layout.column(align=True)
+                col.prop(props, "trim_height", slider=True)
+                col.prop(props, "trim_flare", slider=True)
+                col.prop(props, "trim_width", slider=True)
+                col.prop(props, "trim_depth", slider=True)
+                if not props.arch:
+                    col.prop(props, "pediment")
+            if props.arch and (props.trim or props.frame):
+                layout.prop(props, "keystone")
+                if props.keystone:
+                    col = layout.column(align=True)
+                    col.prop(props, "keystone_width", slider=True)
+                    col.prop(props, "keystone_height", slider=True)
+                    col.prop(props, "keystone_depth", slider=True)
+
+        if props.opening == 'WINDOW':
+            layout.prop(props, "shutters")
+            if props.shutters:
+                layout.prop(props, "shutter_depth", slider=True)
+
+        if props.opening in {'WINDOW', 'CORNER', 'INNER_CORNER', 'BAY'}:
+            layout.prop(props, "panel")
+            if props.panel:
+                col = layout.column(align=True)
+                col.prop(props, "panel_height", slider=True)
+                col.prop(props, "panel_gap", slider=True)
+                col.prop(props, "panel_inset", slider=True)
+                col.prop(props, "panel_depth", slider=True)
+            layout.prop(props, "panel_top")
+            if props.panel_top:
+                col = layout.column(align=True)
+                col.prop(props, "panel_top_height", text="Top Panel Height", slider=True)
+                col.prop(props, "panel_top_gap", slider=True)
+                col.prop(props, "panel_top_inset", slider=True)
+                col.prop(props, "panel_top_depth", text="Top Panel Depth", slider=True)
+
+        if props.opening in {'WINDOW', 'BALCONY', 'LOGGIA', 'CORNER', 'INNER_CORNER', 'BAY'}:
+            layout.prop(props, "sill")
+            if props.sill:
+                col = layout.column(align=True)
+                col.prop(props, "sill_thickness", slider=True)
+                col.prop(props, "sill_depth", slider=True)
+
+        if props.opening == 'BALCONY':
+            layout.prop(props, "slab")
+            if not props.slab:
+                layout.prop(props, "door_step", slider=True)
+            if props.slab:
+                col = layout.column(align=True)
+                col.prop(props, "slab_thickness", text="Slab Thickness", slider=True)
+                col.prop(props, "slab_depth", text="Slab Depth", slider=True)
+                col.prop(props, "door_step", slider=True)
+                col.prop(props, "slab_margin", slider=True)
+                col.prop(props, "slab_offset", slider=True)
+    if props.opening != 'BAY' or props.bay_full:   # an ordinary bay does not use the plinth and the cornice
+        layout.separator()
+        layout.prop(props, "base")
+        if props.base:
+            col = layout.column(align=True)
+            col.prop(props, "base_height", text="Plinth Height", slider=True)
+            col.prop(props, "base_depth", text="Plinth Depth", slider=True)
+        layout.prop(props, "cornice")
+        if props.cornice:
+            col = layout.column(align=True)
+            col.prop(props, "cornice_height", text="Cornice Height", slider=True)
+            col.prop(props, "cornice_depth", text="Cornice Depth", slider=True)
+    if props.opening != 'BAY':
+        layout.prop(props, "belt")
+        if props.belt:
+            col = layout.column(align=True)
+            col.prop(props, "belt_height", slider=True)
+            col.prop(props, "belt_depth", slider=True)
+            col.prop(props, "belt_gap", slider=True)
+    if props.opening in {'WINDOW', 'DOOR', 'NONE', 'CORNER', 'INNER_CORNER'}:
+        layout.prop(props, "pilasters", expand=True)
+        if props.pilasters != 'NONE':
+            col = layout.column(align=True)
+            col.prop(props, "pilaster_width", slider=True)
+            col.prop(props, "pilaster_depth", slider=True)
+            if props.base or props.cornice or props.belt:
+                layout.label(text="Not used with a plinth, cornice or belt", icon='INFO')
+
+    layout.separator()
+    layout.prop(props, "smooth")
+    if props.smooth:
+        layout.prop(props, "smooth_angle", slider=True)
+    layout.prop(props, "uvs")
+    if props.uvs:
+        layout.prop(props, "uv_margin")
+    if hasattr(props, "align"):          # only the operator has a place in the scene
+        layout.prop(props, "align")
+        layout.prop(props, "location")
+        layout.prop(props, "rotation")
 
 
 def menu_func(self, context):

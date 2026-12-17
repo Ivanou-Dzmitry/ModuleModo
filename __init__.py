@@ -1,8 +1,10 @@
 from . import exporter
+from . import gizmos
+from . import live
 from . import operators
 from . import ui
 
-modules = (operators, exporter, ui)
+modules = (live, operators, exporter, gizmos, ui)
 
 
 def register():

@@ -202,8 +202,10 @@ def _panel_spec(o, p):
     else:
         base_z, half = o["z0"], 0.0
     margin = 0.06
-    x0, x1 = o["x0"] - half + margin, o["x1"] + half - margin
-    top = base_z - margin
+    gap = max(p.get("panel_gap", margin), margin)
+    side = max(p.get("panel_inset", margin), margin)
+    x0, x1 = o["x0"] - half + side, o["x1"] + half - side
+    top = base_z - gap
     height = min(p.get("panel_height", 0.5), top - cz0 - margin)
     if x1 - x0 < 0.2 or height < 0.1:
         return None
@@ -272,6 +274,9 @@ def _edge_strip(plain, corner_x, inner_x, zs, height):
         plain.append([high, inner[i], inner[i + 1]])
 
 
+MIN_STEP = 0.05     # the lowest threshold of a door on a balcony: 5 cm
+
+
 def _merge_cells(out):
     """Let the openings of a row share their wall, so the top and bottom edges keep only their corners.
 
@@ -335,6 +340,15 @@ def _merge_cells(out):
                 out["plain"].append([bl, (x0, zr), (x1, zl)])
             elif not lo_b and not ro_b:
                 out["plain"].append([br, (x0, zr), (x1, zl)])
+            elif out["kind"] == 'BALCONY':
+                # the door stands on a threshold and the window on its sill: the wall between them is two triangles, so that
+                # the bottom edge keeps only its two corners and a line runs from the foot of the door to the far corner
+                if zr <= zl:     # the lower foot, the door's, joins the far corner of the other opening
+                    out["plain"].append([bl, (x1, zl), (x0, zr)])
+                    out["plain"].append([bl, (x0, zr), br])
+                else:
+                    out["plain"].append([br, (x0, zr), (x1, zl)])
+                    out["plain"].append([br, (x1, zl), bl])
             else:
                 out["plain"].append([bl, br, (x0, zr), (x1, zl)])
             if lo["sill"] or ro["sill"]:
@@ -603,7 +617,7 @@ def _resolve_balcony(p, out):
     total = dw + gap + ww
     start = _clamp((sx0 + sx1) / 2 + p["offset_x"] - total / 2, sx0 + MIN_MARGIN, max(sx0 + MIN_MARGIN, sx1 - MIN_MARGIN - total))
 
-    step = _clamp(p["door_step"], 0.0, height / 4) if (slab_on or p.get("floor_step")) else 0.0
+    step = _clamp(p["door_step"], MIN_STEP, max(MIN_STEP, height / 4))      # a threshold under the door, with a slab or without it
     if p.get("floor_step"):
         step = max(step, 0.03)   # the door must not sit flush with the floor, the floor edge needs no extra vertices
     door_z0 = base_z + step
@@ -798,8 +812,9 @@ def build_module(bm, p):
         _build_straight(bm, p)
 
 
-def _build_straight(bm, p):
-    start_verts, start_faces = set(bm.verts), set(bm.faces)
+def _inner_params(p):
+    """What is left for the openings of a straight module once the bands and pilasters are taken off:
+    (params of the inner wall, left, right, plinth height, cornice height, belt height, strip height, pilaster depth)."""
     base_h, cornice_h = _band_heights(p)
     left, right, pil_depth = _pilasters(p, base_h, cornice_h)
     belt_h, strip_h = (0.0, 0.0) if (left or right) else _belt_heights(p, base_h, cornice_h)
@@ -808,6 +823,121 @@ def _build_straight(bm, p):
         inner_p = dict(p, height=p["height"] - base_h - cornice_h - belt_h - strip_h)
     if left or right:
         inner_p = dict(inner_p, width=p["width"] - left - right)
+    return inner_p, left, right, base_h, cornice_h, belt_h, strip_h, pil_depth
+
+
+def opening_boxes(p):
+    """Where the openings of a window or door module are, in the space of the module with its pivot at the
+    left corner (x to the right, z up): ([(x0, x1, z_bottom, z_top, arch_rise), ...], left, plinth height, inner width).
+    The highest point of an arched opening is z_top. `left` and the inner width say what the opening offset is
+    measured from: the middle of the wall between the pilasters, and the frame, trim and sill of the first
+    opening as they were really built (they can be thinner than asked). The tool puts its handles on these edges."""
+    if p["opening"] not in {'WINDOW', 'DOOR'}:
+        return [], 0.0, 0.0, p["width"], {}
+    inner_p, left, right, base_h, cornice_h, belt_h, strip_h = _inner_params(p)[:7]
+    r = resolve_params(inner_p)
+    boxes = [(o["x0"] + left, o["x1"] + left, o["z0"] + base_h, o["z_top"] + base_h, o["rise"]) for o in r["openings"]]
+    first = r["openings"][0] if r["openings"] else {}
+
+    def lifted(spec):      # a spec with z in the space of the module, x in the space of the wall between the pilasters
+        if not spec:
+            return None
+        spec = dict(spec)
+        for key in ("z0", "z1"):
+            if key in spec:
+                spec[key] += base_h
+        for key in ("x0", "x1"):
+            if key in spec:
+                spec[key] += left
+        return spec
+
+    # the keystone sits on the arch band of the frame, or of the trim when there is no frame
+    band = next((b for b in (first.get("frame"), first.get("trim")) if b and b.get("key") and b.get("kind", 'ARCH') == 'ARCH'), None)
+    key = None
+    if band:
+        key = dict(band["key"], band_w=band["width"], band_d=0.0 if band.get("recess") else band["depth"])
+    sill = first.get("sill")
+    deco = {"key": key, "frame": first.get("frame"), "trim": first.get("trim"),
+            "sill": {"z_bottom": sill["z_bottom"] + base_h, "depth": sill["depth"]} if sill else None,
+            "panel": lifted(first.get("panel")), "panel_top": lifted(first.get("panel_top")),
+            "shutters": first.get("shutters"),
+            "belt": {"top": p["height"] - cornice_h - strip_h, "height": belt_h, "strip": strip_h} if belt_h else None,
+            "cornice_h": cornice_h}
+    return boxes, left, base_h, inner_p["width"], deco
+
+
+def module_layout(p):
+    """Where the parts of a module are, for the kinds that opening_boxes does not cover (the tool puts its
+    handles on them): a dict in the space of the module with its pivot at the left corner, or None for a corner.
+    It has the kind, `left` and `inner_w` (what the offset is measured from), the heights of the plinth and the
+    cornice, the belt course, and for each kind its own parts: openings and slabs of an entrance and a balcony,
+    the loggia, the bay."""
+    kind = p["opening"]
+    if kind in {'CORNER', 'INNER_CORNER', 'WINDOW', 'DOOR'}:
+        return None
+    if kind == 'BAY':
+        full, bay_w, depth, splay, xl, xr, z0, bay_h, zt = _bay_shape(p)
+        base_h, cornice_h = _band_heights(p) if full else (0.0, 0.0)
+        if full:   # see _build_bay: the bands need sides that are not parallel to Y
+            splay = max(splay, min(0.25, depth * 2, bay_w / 2 - 0.3))
+        # the front window of the bay: a window module of its own, in the middle of the front
+        front_w = bay_w - 2 * splay
+        win = None
+        front = dict(p, opening='WINDOW', width=front_w, height=bay_h - base_h - cornice_h, count=1, base=False,
+                     cornice=False, offset_x=0.0, mitre=None)
+        boxes, _, _, _, front_deco = opening_boxes(front)
+        if boxes:
+            b = boxes[0]
+            fs = front_deco.get("sill")
+            win = {"x0": b[0] + xl + splay, "x1": b[1] + xl + splay, "z0": b[2] + z0 + base_h, "z1": b[3] + z0 + base_h,
+                   "y": depth, "module_z": z0 + base_h,
+                   "sill": {"z_bottom": fs["z_bottom"] + z0 + base_h, "depth": fs["depth"]} if fs else None}
+        return {"kind": kind, "left": 0.0, "inner_w": p["width"], "base": base_h, "cornice_h": cornice_h, "belt": None,
+                "bay": {"win": win, "full": full, "width": bay_w, "depth": depth, "splay": splay, "x0": xl, "x1": xr, "z0": z0, "z1": zt}}
+    inner_p, left, right, base_h, cornice_h, belt_h, strip_h = _inner_params(p)[:7]
+    out = {"kind": kind, "left": left, "inner_w": inner_p["width"], "base": base_h, "cornice_h": cornice_h,
+           "belt": {"top": p["height"] - cornice_h - strip_h, "height": belt_h, "strip": strip_h} if belt_h else None}
+    if kind == 'NONE':
+        return out
+    r = resolve_params(inner_p)
+
+    def lift_x(xs):
+        return [x + left for x in xs]
+
+    def slab(s):
+        s = dict(s)
+        s["xs"] = lift_x(s["xs"])
+        s["z_bottom"] += base_h
+        s["z_top"] += base_h
+        return s
+
+    if kind in {'ENTRANCE', 'BALCONY'}:
+        out["boxes"] = [(o["x0"] + left, o["x1"] + left, o["z0"] + base_h, o["z_top"] + base_h, o["rise"]) for o in r["openings"]]
+    if kind == 'BALCONY':
+        out["names"] = ("door", "window") if p["flip"] else ("window", "door")
+        sill = next((o["sill"] for o in r["openings"] if o.get("sill")), None)
+        out["back_sill"] = {"z_bottom": sill["z_bottom"] + base_h, "depth": sill["depth"]} if sill else None
+        out["slab"] = slab(r["slab"]) if r.get("slab") else None
+    if kind == 'ENTRANCE':
+        out["slabs"] = [slab(s) for s in r["slabs"]]
+        out["stairs"] = dict(r["stairs"], rise=r["stairs"]["rise"] + base_h) if r.get("stairs") else None
+    if kind == 'LOGGIA':
+        lg = r["loggia"]
+        out["loggia"] = {"x0": lg["x0"] + left, "x1": lg["x1"] + left, "floor": lg["floor"] + base_h, "z_open": lg["z_open"] + base_h,
+                         "z_top": lg["z_top"] + base_h, "depth": lg["depth"], "parapet": lg["parapet"]}
+        # the back wall: a door and a window (or a door), standing on the loggia floor, in the middle of the loggia
+        ox, oz = lg["x0"] + left, lg["floor"] + base_h
+        back = r["back"]
+        out["boxes"] = [(o["x0"] + ox, o["x1"] + ox, o["z0"] + oz, o["z_top"] + oz, o["rise"]) for o in back["openings"]]
+        out["names"] = ("door",) if p["loggia_content"] == 'DOOR' else (("door", "window") if p["flip"] else ("window", "door"))
+        sill = next((o["sill"] for o in back["openings"] if o.get("sill")), None)
+        out["back_sill"] = {"z_bottom": sill["z_bottom"] + oz, "depth": sill["depth"]} if sill else None
+    return out
+
+
+def _build_straight(bm, p):
+    start_verts, start_faces = set(bm.verts), set(bm.faces)
+    inner_p, left, right, base_h, cornice_h, belt_h, strip_h, pil_depth = _inner_params(p)
     r = resolve_params(inner_p)
 
     before = set(bm.verts)
@@ -826,21 +956,8 @@ def _build_straight(bm, p):
     _face_plus_y(bm, [v for v in bm.verts if v not in start_verts], [f for f in bm.faces if f not in start_faces])
 
 
-def _build_bay(bm, p):
-    """A bay window (oriel): a box or a splayed (trapezoid) volume sticking out of the wall.
-
-    The facade has a rectangular opening; the front and the two sides of the bay are ordinary
-    window modules (so they get the usual inset windows), placed and rotated around the opening,
-    and a flat top and bottom close the volume. Every part shares its vertices with its
-    neighbours, so the whole mesh is closed without T-junctions.
-
-    The bay is built in its final orientation: it sticks out towards +Y.
-
-    `bay_full` makes the bay take the whole width and height of the module and leaves out the
-    facade, the top and the bottom: such modules stack into floors and connect to neighbouring
-    walls along their vertical edges. Only this variant takes a plinth and a cornice (a plinth
-    for the ground floor, a cornice for the top one); the ordinary bay ignores them.
-    """
+def _bay_shape(p):
+    """What a bay window really is after the clamps: (full, width, depth, splay, x left, x right, z floor, height, z top)."""
     width, height = p["width"], p["height"]
     full = p.get("bay_full", False)
     # The sill, frame and trim of the side windows stick out sideways: keep them off the module edge,
@@ -865,7 +982,26 @@ def _build_bay(bm, p):
     xr = xl + bay_w
     z0 = 0.0 if full else _clamp(p["bay_floor"], 0.1, height / 2)
     bay_h = height if full else _clamp(p["bay_height"], 0.8, height - z0 - 0.1)
-    zt = z0 + bay_h
+    return full, bay_w, depth, splay, xl, xr, z0, bay_h, z0 + bay_h
+
+
+def _build_bay(bm, p):
+    """A bay window (oriel): a box or a splayed (trapezoid) volume sticking out of the wall.
+
+    The facade has a rectangular opening; the front and the two sides of the bay are ordinary
+    window modules (so they get the usual inset windows), placed and rotated around the opening,
+    and a flat top and bottom close the volume. Every part shares its vertices with its
+    neighbours, so the whole mesh is closed without T-junctions.
+
+    The bay is built in its final orientation: it sticks out towards +Y.
+
+    `bay_full` makes the bay take the whole width and height of the module and leaves out the
+    facade, the top and the bottom: such modules stack into floors and connect to neighbouring
+    walls along their vertical edges. Only this variant takes a plinth and a cornice (a plinth
+    for the ground floor, a cornice for the top one); the ordinary bay ignores them.
+    """
+    full, bay_w, depth, splay, xl, xr, z0, bay_h, zt = _bay_shape(p)
+    width, height = p["width"], p["height"]
     # a full-height bay can carry a plinth and a cornice; the windows get the height that is left
     hb, ht = _band_heights(p) if full else (0.0, 0.0)
     if full:
