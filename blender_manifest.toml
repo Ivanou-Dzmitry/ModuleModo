@@ -6,6 +6,7 @@ name = "ModuleModo"
 tagline = "Procedural low-poly wall modules with window and door openings"
 maintainer = "Dzmitry Ivanou <id.cgtalk@gmail.com>"
 type = "add-on"
+website = "https://github.com/Ivanou-Dzmitry/ModuleModo"
 
 tags = ["Add Mesh", "Modeling"]
 
@@ -14,3 +15,6 @@ blender_version_min = "5.2.0"
 license = [
   "SPDX:GPL-3.0-or-later",
 ]
+
+[permissions]
+files = "Export modules as FBX files and open the export folder"
